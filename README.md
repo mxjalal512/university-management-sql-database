@@ -9,7 +9,7 @@ A small database for a university. It stores departments, instructors, students,
 - `crud.sql` - insert, select, update and delete
 - `advanced_queries.sql` - joins, totals and subqueries
 - `constraint_tests.sql` - statements that should fail (to test the rules)
-- `er_diagram.png` - ER diagram
+- `ERD.png` - ER diagram
 
 ## How to run
 
