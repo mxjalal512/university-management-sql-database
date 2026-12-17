@@ -109,8 +109,6 @@ sqlite3 --version
 
 If a version number appears, SQLite is ready to use. If SQLite is already installed, skip the installation command.
 
-No separate MariaDB or MySQL server is required.
-
 ### Step 2: Download and open the project
 
 1. On GitHub, click **Code → Download ZIP**.
