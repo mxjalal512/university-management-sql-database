@@ -90,31 +90,26 @@ The database includes records for Fall 2025, Spring 2026 and Fall 2026. Record c
 
 ## How to run the project in Visual Studio Code
 
-### Step 1: Download the required software
+### Step 1: Install SQLite on Windows using WinGet
 
-- [Visual Studio Code](https://code.visualstudio.com/download)
-- [SQLite command-line tools](https://www.sqlite.org/download.html)
+1. Open Visual Studio Code (or install it from [the official VS Code website](https://code.visualstudio.com/download) if necessary).
+2. Open **Terminal → New Terminal** and select PowerShell.
+3. Install SQLite using the following command:
 
-#### Installing SQLite on Windows from the official website
+```powershell
+winget install SQLite.SQLite
+```
 
-1. Visit [https://www.sqlite.org/download.html](https://www.sqlite.org/download.html).
-2. Scroll down to **Precompiled Binaries for Windows**.
-3. Download the `sqlite-tools-win-x64-*.zip` package for a 64-bit Windows PC. Choose the tools package, not the DLL package.
-4. Extract the ZIP file into a folder such as `C:\sqlite`. Make sure `sqlite3.exe` is directly inside that folder.
-5. Search Windows for **Edit the system environment variables** and open it.
-6. Click **Environment Variables**, select **Path** under User variables, and click **Edit**.
-7. Click **New**, add `C:\sqlite` (or the actual folder containing `sqlite3.exe`), and click **OK** to save.
-8. Close and reopen Visual Studio Code, then open a new terminal.
-
-Verify the installation:
+4. Once installation is complete, close and reopen Visual Studio Code.
+5. Open a new terminal and verify the installation:
 
 ```powershell
 sqlite3 --version
 ```
 
-If a version number appears, SQLite is ready to use.
+If a version number appears, SQLite is ready to use. If SQLite is already installed, skip the installation command.
 
-SQLite is a local database engine, so no MariaDB or MySQL server is required.
+No separate MariaDB or MySQL server is required.
 
 ### Step 2: Download and open the project
 
