@@ -1,523 +1,188 @@
 # University Management SQL Database
 
-A relational database project for managing university departments, instructors, students, courses and enrollments. Developed using **SQL, SQLite and Visual Studio Code**, the project demonstrates database design, CRUD operations, analytical queries, referential integrity, indexing, views and automated business rules.
+A relational database project developed using **SQL, SQLite and Visual Studio Code** to manage university departments, students, instructors, courses and enrollments.
 
-![Database engine](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite)
-![Language](https://img.shields.io/badge/Language-SQL-blue)
-![Editor](https://img.shields.io/badge/Editor-VS%20Code-007ACC)
+The project demonstrates database design, relationships between tables, CRUD operations, advanced SQL queries, views, indexes, constraints and triggers.
 
-## Table of contents
+## Technologies used
 
-- [Project objectives](#project-objectives)
-- [Technology stack](#technology-stack)
-- [Repository structure](#repository-structure)
-- [Database design](#database-design)
-- [Sample dataset](#sample-dataset)
-- [Installation and setup](#installation-and-setup)
-- [CRUD operations](#crud-operations)
-- [Advanced SQL queries](#advanced-sql-queries)
-- [Views and grading](#views-and-grading)
-- [Constraints and triggers](#constraints-and-triggers)
-- [Indexes and query optimization](#indexes-and-query-optimization)
-- [Testing and validation](#testing-and-validation)
-- [Video demonstration](#video-demonstration)
-- [Limitations and future improvements](#limitations-and-future-improvements)
+- **SQLite** — stores and manages the database locally.
+- **SQL** — creates tables, manages records and retrieves information.
+- **Visual Studio Code** — used to develop and execute the project through its integrated terminal.
+- **Draw.io** — used to design the entity relationship diagram (ERD).
+- **GitHub** — used to store and document the project.
 
-## Project objectives
-
-The project models common academic administration processes in a university. Rather than storing all information in one large table, it separates related entities into tables connected through primary and foreign keys.
-
-The main objectives are to:
-
-- Design a structured relational database and document its relationships using an ER diagram.
-- Store and retrieve academic information using SQL.
-- Implement the four fundamental CRUD operations.
-- Maintain data integrity through constraints and referential actions.
-- Automate enrollment validation through triggers.
-- Produce useful academic reports using joins, aggregation, subqueries and views.
-- Demonstrate index usage through query execution plans.
-- Validate the implementation with deliberately invalid SQL operations.
-
-## Technology stack
-
-| Technology | Purpose |
-|---|---|
-| SQLite | Embedded relational database engine |
-| SQL | Schema definition, data manipulation and reporting |
-| Visual Studio Code | Development and terminal-based demonstration |
-| SQLite command-line shell | Executing SQL scripts and inspecting the database |
-| Draw.io / diagrams.net | Entity relationship diagram design |
-| Git / GitHub | Source code version control and repository hosting |
-
-SQLite stores the database in a local file; no separate database server is required. The scripts use SQLite-specific syntax and are not directly portable to MariaDB or MySQL without changes.
-
-## Repository structure
+## Project structure
 
 ```text
 university-management-sql-database-main/
-├── schema.sql             # Tables, constraints, indexes, views and triggers
-├── data.sql               # Initial sample data
-├── crud.sql               # Create, read, update and delete demonstrations
-├── advanced_queries.sql   # Analytical queries and execution plans
-├── constraint_tests.sql   # Deliberately invalid operations
-├── university.db          # SQLite database file
-├── ERD.png                # Entity relationship diagram
-├── ERD.drawio             # Editable diagram source
-└── README.md              # Project documentation
+├── schema.sql
+├── data.sql
+├── crud.sql
+├── advanced_queries.sql
+├── constraint_tests.sql
+├── university.db
+├── ERD.png
+├── ERD.drawio
+└── README.md
 ```
 
-The SQL scripts are the reproducible source of the database. The included database file provides a convenient starting point, but its contents may change when modification scripts are executed.
+| File | Description |
+| --- | --- |
+| `schema.sql` | Creates the five tables, primary keys, foreign keys, constraints, indexes, views and triggers. |
+| `data.sql` | Populates the tables with sample university records. |
+| `crud.sql` | Demonstrates creating, reading, updating and deleting records, including cascade deletion. |
+| `advanced_queries.sql` | Contains analytical queries, joins, aggregate functions, subqueries and query execution plans. |
+| `constraint_tests.sql` | Tests database constraints and triggers by intentionally attempting invalid operations. |
+| `university.db` | The existing SQLite database file, which can be opened directly. |
+| `ERD.png` | Image of the database entity relationship diagram. |
+| `ERD.drawio` | Editable version of the ER diagram. |
+| `README.md` | Project documentation and execution instructions. |
 
-## Database design
+## Database structure
 
-### Entity relationship diagram (ERD)
+### Entity relationship diagram
 
 ![University Management Database ER Diagram](ERD.png)
 
-The database contains five main entities. The editable diagram is available in [`ERD.drawio`](ERD.drawio), and the complete implementation is in [`schema.sql`](schema.sql).
+### Database tables
 
-### Tables and attributes
+| Table | Primary key | Purpose |
+| --- | --- | --- |
+| `departments` | `department_id` | Stores department names and buildings. |
+| `students` | `student_id` | Stores student details, enrollment years, statuses and departments. |
+| `instructors` | `instructor_id` | Stores instructor details, salaries and departments. |
+| `courses` | `course_id` | Stores course codes, names, credits, capacities and assigned instructors. |
+| `enrollments` | `enrollment_id` | Connects students with courses and stores semesters, enrollment dates and marks. |
 
-| Table | Primary key | Other attributes |
-|---|---|---|
-| `departments` | `department_id` | department_name, building |
-| `instructors` | `instructor_id` | first_name, last_name, email, hire_date, salary, department_id |
-| `students` | `student_id` | first_name, last_name, email, date_of_birth, enrollment_year, status, department_id |
-| `courses` | `course_id` | course_code, course_name, credits, max_students, department_id, instructor_id |
-| `enrollments` | `enrollment_id` | student_id, course_id, semester, enrollment_date, mark |
+### Relationships
 
-All primary keys are integer identifiers generated using `AUTOINCREMENT` when no explicit identifier is supplied. Dates are represented as text in ISO-style `YYYY-MM-DD` format in the sample data.
+- A department can have multiple students, instructors and courses.
+- An instructor can teach multiple courses. A course may also have no assigned instructor.
+- A student can enroll in multiple courses, and a course can have multiple students.
+- The `enrollments` table implements the many-to-many relationship between students and courses.
 
-### Relationships and referential actions
+Primary keys uniquely identify records, while foreign keys maintain relationships and referential integrity.
 
-| Parent | Child | Relationship | On parent deletion |
-|---|---|---|---|
-| Departments | Students | One-to-many | RESTRICT |
-| Departments | Instructors | One-to-many | RESTRICT |
-| Departments | Courses | One-to-many | RESTRICT |
-| Instructors | Courses | One-to-many; instructor optional | SET NULL |
-| Students | Enrollments | One-to-many | CASCADE |
-| Courses | Enrollments | One-to-many | RESTRICT |
+### Sample data
 
-All six foreign keys specify `ON UPDATE CASCADE`. Students and courses have a many-to-many relationship implemented through `enrollments`. A composite unique constraint on `(student_id, course_id, semester)` prevents duplicate enrollment in the same course and semester while allowing enrollment in a different semester.
-
-### Normalization approach
-
-The schema separates department, student, instructor and course information from enrollment records. Each table stores attributes for a specific entity, and foreign keys reference related entities rather than duplicating their descriptive information.
-
-- **1NF:** Attributes are stored as individual values rather than lists of courses or students.
-- **2NF:** Entity-specific attributes are separated from the student-course-semester enrollment relationship.
-- **3NF design objective:** Department names, instructor details and course details are maintained in their own tables, reducing transitive duplication in enrollment data.
-
-This design follows normalization principles; a formal proof of every functional dependency is outside the scope of the project. Derived grades and remaining seats are calculated in views rather than stored redundantly.
-
-## Sample dataset
-
-The initial dataset created by `schema.sql` and `data.sql` contains:
+The original dataset created by `data.sql` contains:
 
 | Table | Records |
-|---|---:|
+| --- | ---: |
 | Departments | 5 |
-| Instructors | 8 |
 | Students | 20 |
+| Instructors | 8 |
 | Courses | 13 |
 | Enrollments | 56 |
 | **Total** | **102** |
 
-The departments are Computer Science, Mathematics, Physics, Business and Biology.
+The database includes records for Fall 2025, Spring 2026 and Fall 2026. Record counts may change after executing modification scripts.
 
-| Semester | Enrollment records | Graded records |
-|---|---:|---:|
-| Fall 2025 | 20 | 20 |
-| Spring 2026 | 18 | 18 |
-| Fall 2026 | 18 | 0 |
+## Main database features
 
-The sample data includes completed and ungraded enrollments, active and inactive students, an instructor without assigned courses, a course without an instructor and a course at maximum capacity. These cases support the analytical queries and validation tests. The records are demonstration data, not a live university system.
+- **CRUD operations:** Insert, retrieve, update and delete university records.
+- **Advanced queries:** Calculate student averages, analyse instructor workload and produce academic reports.
+- **Views:** `student_transcript` displays academic records and calculated grades; `course_seats` displays capacity and remaining seats for course-semester combinations with enrollments.
+- **Indexes:** Six custom indexes support searches by department, instructor, student surname, and course and semester.
+- **Constraints:** Primary keys, foreign keys, UNIQUE, NOT NULL and CHECK constraints help maintain valid data.
+- **Triggers:** `trg_check_capacity` rejects new enrollments in full courses, and `trg_check_student_active` rejects new enrollments for inactive students.
 
-## Installation and setup
+## How to run the project in Visual Studio Code
 
-### 1. Prerequisites
+### Step 1: Download the required software
 
-- [Visual Studio Code](https://code.visualstudio.com/)
-- [SQLite command-line tools](https://sqlite.org/download.html)
-- A local copy of this repository, obtained through Git or downloaded and extracted as a ZIP.
+- [Visual Studio Code](https://code.visualstudio.com/download)
+- [SQLite command-line tools](https://www.sqlite.org/download.html)
 
-On Windows, SQLite can be installed from PowerShell using Windows Package Manager:
+#### Installing SQLite on Windows from the official website
 
-```powershell
-winget install SQLite.SQLite
-```
+1. Visit [https://www.sqlite.org/download.html](https://www.sqlite.org/download.html).
+2. Scroll down to **Precompiled Binaries for Windows**.
+3. Download the `sqlite-tools-win-x64-*.zip` package for a 64-bit Windows PC. Choose the tools package, not the DLL package.
+4. Extract the ZIP file into a folder such as `C:\sqlite`. Make sure `sqlite3.exe` is directly inside that folder.
+5. Search Windows for **Edit the system environment variables** and open it.
+6. Click **Environment Variables**, select **Path** under User variables, and click **Edit**.
+7. Click **New**, add `C:\sqlite` (or the actual folder containing `sqlite3.exe`), and click **OK** to save.
+8. Close and reopen Visual Studio Code, then open a new terminal.
 
-Restart the terminal after installation and verify:
+Verify the installation:
 
 ```powershell
 sqlite3 --version
 ```
 
-### 2. Open the project
+If a version number appears, SQLite is ready to use.
 
-In VS Code, select **File > Open Folder** and choose the directory containing `schema.sql`, `data.sql` and the other project files. Open **Terminal > New Terminal** and check the working directory using `dir` in PowerShell (or `ls` on Linux/macOS).
+SQLite is a local database engine, so no MariaDB or MySQL server is required.
 
-### 3. Start SQLite
+### Step 2: Download and open the project
 
-For a clean, separate demonstration database, execute this from the system terminal:
+1. On GitHub, click **Code → Download ZIP**.
+2. Extract the ZIP file.
+3. Open Visual Studio Code and select **File → Open Folder**.
+4. Select the folder that directly contains `schema.sql`, `data.sql` and `university.db`.
+5. Open **Terminal → New Terminal**.
+
+Make sure the terminal is in the actual project folder, not its parent directory. On Windows, use `dir` to check the files.
+
+### Step 3: Open the database
+
+In the VS Code terminal, enter:
 
 ```powershell
-sqlite3 university_demo.db
+sqlite3 university.db
 ```
 
-The original included database can instead be opened with `sqlite3 university.db`. A new database is created if the specified file does not exist.
+The SQLite prompt will appear. You are now connected to the database.
 
-### 4. Initialize the database
+### Step 4: Load the original sample data (optional)
 
-Once inside the SQLite shell, execute each command separately:
+The repository already includes `university.db`, so this step is only necessary if you want to rebuild the database from scratch or restore the original sample records.
+
+**Warning:** `schema.sql` drops and recreates the project tables. Back up your database before running these commands if you want to preserve existing changes.
+
+Run the following inside SQLite, one line at a time:
 
 ```sql
 .read schema.sql
 .read data.sql
-PRAGMA foreign_keys = ON;
+```
+
+### Step 5: Display the database
+
+Enter the following commands inside SQLite:
+
+```sql
 .headers on
 .mode box
-```
-
-> **Warning:** `schema.sql` drops and recreates the project's existing database objects. It deletes existing project data in the selected database. Use a disposable demonstration database or make a backup before resetting. Do not execute `data.sql` again against already populated tables.
-
-### 5. Inspect and verify
-
-```sql
+PRAGMA foreign_keys = ON;
 .tables
-.schema students
-.schema enrollments
-.indexes
 ```
 
-Verify the sample data with this single-line query:
+The tables and views should now be displayed. To view a sample of the stored data, run:
 
 ```sql
-SELECT 'departments' AS table_name, COUNT(*) AS rows_in_table FROM departments UNION ALL SELECT 'instructors', COUNT(*) FROM instructors UNION ALL SELECT 'students', COUNT(*) FROM students UNION ALL SELECT 'courses', COUNT(*) FROM courses UNION ALL SELECT 'enrollments', COUNT(*) FROM enrollments;
+SELECT * FROM students LIMIT 5;
 ```
 
-### 6. Run the demonstration scripts
+The results will appear as a formatted table in the terminal.
 
-Recommended order for the original sample dataset:
+### Step 6: Explore the project files
 
-```sql
-.read advanced_queries.sql
-.read constraint_tests.sql
-.read crud.sql
-```
+The following commands can be used to explore the database or execute the included SQL scripts. Run each command separately as needed.
 
-The constraint tests intentionally report errors. Run them on a fresh demo database before CRUD so the original test fixtures are intact. The CRUD script modifies persistent records, including instructor salaries, course capacity and enrollment data. Do not rerun it repeatedly without resetting the demo database. To exit the SQLite shell, type `.quit`.
+| Command | Purpose |
+| --- | --- |
+| `.schema` | Display the complete database structure. |
+| `.indexes` | Display database indexes. |
+| `.read advanced_queries.sql` | Run the included analytical queries. |
+| `.read crud.sql` | Demonstrate CRUD operations. |
+| `.read constraint_tests.sql` | Run the constraint and trigger tests. |
+| `.quit` | Exit SQLite and return to PowerShell. |
 
-SQLite dot commands such as `.read`, `.tables` and `.indexes` belong inside the SQLite shell, not PowerShell. SQL statements end with a semicolon; dot commands do not.
+The CRUD script modifies records and is best run once on a fresh demonstration copy. The constraint tests intentionally produce errors when the database rules reject invalid operations; use a backup or fresh sample database for testing. If you open a new terminal, run `sqlite3 university.db` again before using SQLite commands.
 
-## CRUD operations
+## Project summary
 
-The [`crud.sql`](crud.sql) script demonstrates all four operations using realistic academic scenarios. The following extracts can also be executed individually on a fresh demonstration database instead of running the entire CRUD script.
-
-### Create — register a student
-
-```sql
-INSERT INTO students (first_name, last_name, email, date_of_birth, enrollment_year, department_id) VALUES ('Kevin', 'Murphy', 'kevin.murphy@uni.edu', '2005-03-14', 2026, 1);
-```
-
-The student identifier is generated automatically, and the status defaults to `active`. The full CRUD script also creates the Cloud Computing course (CS350) and enrolls Kevin in CS101.
-
-### Read — retrieve related data
-
-```sql
-SELECT * FROM students WHERE email = 'kevin.murphy@uni.edu';
-```
-
-Retrieve course information with department and instructor details:
-
-```sql
-SELECT c.course_code, c.course_name, c.credits, d.department_name, i.first_name || ' ' || i.last_name AS instructor FROM courses c JOIN departments d ON c.department_id = d.department_id LEFT JOIN instructors i ON c.instructor_id = i.instructor_id ORDER BY c.course_code;
-```
-
-The `LEFT JOIN` preserves courses that have no assigned instructor, such as BUS400 in the sample dataset.
-
-### Update — modify instructor salaries
-
-```sql
-SELECT first_name, last_name, salary FROM instructors WHERE department_id = (SELECT department_id FROM departments WHERE department_name = 'Mathematics');
-UPDATE instructors SET salary = ROUND(salary * 1.03) WHERE department_id = (SELECT department_id FROM departments WHERE department_name = 'Mathematics');
-SELECT first_name, last_name, salary FROM instructors WHERE department_id = (SELECT department_id FROM departments WHERE department_name = 'Mathematics');
-```
-
-| Instructor | Original salary | After one 3% increase |
-|---|---:|---:|
-| Laura Bennett | 78000 | 80340 |
-| David Fischer | 61000 | 62830 |
-
-The full script also updates Kevin's mark and increases the capacity of MATH101. The salary update is cumulative if repeated.
-
-### Delete — demonstrate cascade deletion
-
-If Kevin was created using the individual CREATE example and has not yet been enrolled, run:
-
-```sql
-PRAGMA foreign_keys = ON;
-INSERT INTO enrollments (student_id, course_id, semester) VALUES ((SELECT student_id FROM students WHERE email = 'kevin.murphy@uni.edu'), 1, 'Fall 2026');
-SELECT COUNT(*) AS kevin_enrollments_before FROM enrollments WHERE student_id = (SELECT student_id FROM students WHERE email = 'kevin.murphy@uni.edu');
-DELETE FROM students WHERE email = 'kevin.murphy@uni.edu';
-SELECT COUNT(*) AS orphaned_enrollments FROM enrollments WHERE student_id NOT IN (SELECT student_id FROM students);
-```
-
-Expected results: one enrollment before deletion and zero orphaned enrollments afterward. `ON DELETE CASCADE` removes the dependent enrollment automatically when the student is deleted. This maintains referential integrity.
-
-## Advanced SQL queries
-
-The [`advanced_queries.sql`](advanced_queries.sql) file includes 17 read-only statements covering reporting and query plans.
-
-| Report | SQL concepts |
-|---|---|
-| Students per department | LEFT JOIN, COUNT, GROUP BY |
-| Course performance statistics | AVG, MIN, MAX, HAVING |
-| Top five students by weighted average | SUM, ROUND, JOIN, LIMIT |
-| Failed enrollments and grade distribution | Views, filtering, aggregation |
-| Department pass rates | CASE, SUM, COUNT, GROUP BY |
-| Course seat availability | View, WHERE, ORDER BY |
-| Instructor workload | Multiple joins, COUNT(DISTINCT) |
-| Unassigned instructors and courses | LEFT JOIN, IS NULL |
-| Students without enrollments | NOT IN subquery |
-| Students above the overall average | HAVING, scalar subquery |
-| Highest-performing students per department | Nested and correlated subqueries |
-| Cross-department enrollments | Multiple joins and comparisons |
-| Query execution strategies | EXPLAIN QUERY PLAN |
-
-### Example 1 — Top five students by credit-weighted average
-
-```sql
-SELECT s.student_id, s.first_name || ' ' || s.last_name AS student_name,
-       SUM(c.credits) AS credits_graded,
-       ROUND(SUM(e.mark * c.credits) * 1.0 / SUM(c.credits), 1) AS weighted_average
-FROM students s
-JOIN enrollments e ON s.student_id = e.student_id
-JOIN courses c ON e.course_id = c.course_id
-WHERE e.mark IS NOT NULL
-GROUP BY s.student_id
-ORDER BY weighted_average DESC
-LIMIT 5;
-```
-
-The weighted average divides the sum of each mark multiplied by its course credits by the total graded credits. Ungraded enrollments are excluded.
-
-| Student | Graded credits | Weighted average |
-|---|---:|---:|
-| Ethan Garcia | 8 | 81.5 |
-| Chloe Jackson | 7 | 76.7 |
-| Emma Wilson | 8 | 76.0 |
-| Liam Johnson | 7 | 69.9 |
-| Sophia Clarke | 6 | 69.5 |
-
-### Example 2 — Students above the overall average
-
-```sql
-SELECT s.first_name || ' ' || s.last_name AS student_name,
-       ROUND(AVG(e.mark), 1) AS average_mark
-FROM students s
-JOIN enrollments e ON s.student_id = e.student_id
-WHERE e.mark IS NOT NULL
-GROUP BY s.student_id
-HAVING AVG(e.mark) > (SELECT AVG(mark) FROM enrollments)
-ORDER BY average_mark DESC;
-```
-
-This compares each student's arithmetic mean against the mean of all recorded marks, not the mean of individual student averages. `HAVING` filters the grouped results.
-
-### Example 3 — Instructor workload
-
-```sql
-SELECT i.first_name || ' ' || i.last_name AS instructor, d.department_name,
-       COUNT(DISTINCT c.course_id) AS courses_taught,
-       COUNT(e.enrollment_id) AS total_enrollments
-FROM instructors i
-JOIN departments d ON i.department_id = d.department_id
-LEFT JOIN courses c ON i.instructor_id = c.instructor_id
-LEFT JOIN enrollments e ON c.course_id = e.course_id
-GROUP BY i.instructor_id
-ORDER BY total_enrollments DESC;
-```
-
-The report includes instructors with no assigned courses. Distinct course IDs prevent duplicate course counts when multiple enrollment records exist. Total enrollments count registrations, not unique students.
-
-## Views and grading
-
-Views provide reusable queries without duplicating stored information.
-
-### `student_transcript`
-
-Combines student names, course codes, course names, credits, semesters, marks and calculated grades.
-
-```sql
-SELECT * FROM student_transcript WHERE student_name = 'Olivia Brown';
-```
-
-The project uses the following illustrative grading rules:
-
-| Mark | Grade |
-|---|---|
-| 70–100 | A |
-| 60–69 | B |
-| 50–59 | C |
-| 40–49 | D |
-| 0–39 | F |
-| NULL | In progress |
-
-### `course_seats`
-
-Calculates the number of enrollments, maximum capacity and remaining seats for each course-semester combination represented in the enrollment table.
-
-```sql
-SELECT course_code, course_name, enrolled, max_students, seats_left FROM course_seats WHERE semester = 'Fall 2026' ORDER BY seats_left;
-```
-
-For example, Machine Learning (CS305) has five enrollments and a capacity of five in the original Fall 2026 data, leaving zero available seats. The view currently uses an inner join, so course-semester combinations without enrollments are not displayed.
-
-## Constraints and triggers
-
-### Declarative constraints
-
-| Constraint | Implementation examples |
-|---|---|
-| PRIMARY KEY | Unique integer identifiers for all five entities |
-| FOREIGN KEY | Valid references to departments, instructors, students and courses |
-| UNIQUE | Department names, student/instructor emails, course codes and enrollment combinations |
-| NOT NULL | Required names and other mandatory fields |
-| CHECK | Marks 0–100 or NULL; credits 1–6; positive salaries and course capacities; enrollment year >= 2000 |
-| DEFAULT | Student status `active`, course capacity 30, enrollment date CURRENT_DATE |
-
-Student status is restricted to `active`, `graduated` or `suspended`. Email addresses are checked using a basic SQL pattern (`LIKE '%_@_%'`), not comprehensive email validation.
-
-### Automated business rules
-
-| Trigger | Event | Rule |
-|---|---|---|
-| `trg_check_capacity` | BEFORE INSERT on enrollments | Rejects an enrollment if the course has reached its capacity in that semester. |
-| `trg_check_student_active` | BEFORE INSERT on enrollments | Rejects new enrollments for students whose status is not active. |
-
-The triggers use SQLite's `RAISE(ABORT, ...)` to reject invalid insert statements with descriptive messages. Existing historical enrollments are retained when a student's status changes.
-
-Inspect these database objects using:
-
-```sql
-SELECT type, name FROM sqlite_master WHERE type IN ('view', 'trigger');
-```
-
-## Indexes and query optimization
-
-Six explicit indexes are defined in the schema in addition to SQLite-managed indexes for relevant uniqueness constraints.
-
-| Index | Indexed columns |
-|---|---|
-| `idx_instructors_department` | instructors.department_id |
-| `idx_students_department` | students.department_id |
-| `idx_students_last_name` | students.last_name |
-| `idx_courses_department` | courses.department_id |
-| `idx_courses_instructor` | courses.instructor_id |
-| `idx_enrollments_course_sem` | enrollments.course_id, enrollments.semester |
-
-Inspect execution strategies:
-
-```sql
-EXPLAIN QUERY PLAN SELECT * FROM students WHERE last_name = 'Wilson';
-EXPLAIN QUERY PLAN SELECT * FROM enrollments WHERE course_id = 2 AND semester = 'Fall 2025';
-EXPLAIN QUERY PLAN SELECT * FROM students WHERE date_of_birth = '2003-04-12';
-```
-
-Expected plan characteristics on the original schema:
-
-| Query | Expected strategy |
-|---|---|
-| Search by surname | SEARCH using `idx_students_last_name` |
-| Search by course and semester | SEARCH using `idx_enrollments_course_sem` |
-| Search by date of birth | SCAN students |
-
-An indexed search can avoid reading every row. These examples demonstrate access strategies, not measured execution-time improvements. Actual query plans can vary depending on SQLite version, statistics and database contents.
-
-## Testing and validation
-
-The [`constraint_tests.sql`](constraint_tests.sql) script contains 12 deliberately invalid operations. Run it on a fresh copy of the original sample dataset with foreign keys enabled:
-
-```sql
-PRAGMA foreign_keys = ON;
-.bail off
-.read constraint_tests.sql
-```
-
-All 12 statements are expected to fail. The errors are the intended results, not installation problems.
-
-| Test | Invalid operation | Expected rejection |
-|---:|---|---|---|
-| 1 | Duplicate student email | UNIQUE |
-| 2 | Set mark to 150 | CHECK |
-| 3 | Create course with 10 credits | CHECK |
-| 4 | Set invalid student status | CHECK |
-| 5 | Insert student without surname | NOT NULL |
-| 6 | Enroll nonexistent student | FOREIGN KEY |
-| 7 | Delete referenced department | FOREIGN KEY |
-| 8 | Delete referenced course | FOREIGN KEY |
-| 9 | Duplicate course enrollment in same semester | UNIQUE |
-| 10 | Enroll in full course | Course is full for this semester |
-| 11 | Enroll suspended student | Only active students can enrol in courses |
-| 12 | Enroll graduated student | Only active students can enrol in courses |
-
-### Integrity verification
-
-```sql
-PRAGMA integrity_check;
-PRAGMA foreign_key_check;
-```
-
-The first command should return `ok`; the second should return no rows when there are no foreign key violations.
-
-### Reproducibility check
-
-The original SQL files were checked on a fresh in-memory SQLite database during this documentation revision. All 17 advanced query statements and all 25 CRUD statements executed without errors, all 12 invalid constraint operations were rejected, the initial record counts matched the dataset above, and the final integrity and foreign key checks passed. This is a local functional check, not a production-scale performance or security audit.
-
-## Video demonstration
-
-A suggested four-to-five-minute screen recording in VS Code:
-
-| Stage | Demonstration |
-|---|---|
-| Introduction | Explain the project purpose and show the repository files. |
-| Database design | Open `ERD.png` and explain the five entities and relationships. |
-| Initialization | Run schema and data scripts against a demo database. |
-| Database inspection | Show `.tables`, `.schema enrollments`, `.indexes` and record counts. |
-| CRUD | Register a student, retrieve records, update salaries and demonstrate cascade deletion. |
-| Advanced SQL | Show the weighted average report and the course seats view. |
-| Optimization | Compare indexed searches with a full table scan using EXPLAIN QUERY PLAN. |
-| Validation | Show expected constraint errors and integrity checks. |
-
-For a readable terminal display, use `.headers on` and `.mode box`. The example CRUD statements can be used instead of the full CRUD script during recording. Run validation tests before modifying the fixtures, or reset the demo database before recording the validation section.
-
-## Troubleshooting
-
-| Issue | Suggested solution |
-|---|---|
-| `sqlite3` is not recognized | Install SQLite and restart the terminal; verify PATH. |
-| `.tables` or `.indexes` is not recognized in PowerShell | Start `sqlite3 university_demo.db` first. |
-| `.read` cannot open a file | Verify the terminal is in the folder containing the SQL scripts. |
-| No tables appear | Check which database is open using `.databases`; initialize the intended demo database if necessary. |
-| Duplicate records when loading sample data | Reset the disposable database using schema.sql before reloading data.sql. |
-| Cascade deletion does not occur | Enable foreign keys for the current connection before performing writes. |
-| Constraint test unexpectedly succeeds | Reset to the original sample dataset and confirm foreign keys are enabled. |
-
-## Limitations and future improvements
-
-This is an educational, local SQL database rather than a deployed university application. Current limitations and possible next steps include:
-
-- Add a dedicated semester table and course offerings to represent courses with zero enrollments in a semester.
-- Extend enrollment validation to relevant UPDATE operations and capacity reductions; the existing triggers cover INSERT only.
-- Introduce stronger date and email validation and more detailed academic rules.
-- Add role-based access, authentication and auditing in an application or server-based database environment.
-- Build a graphical interface or API for student registration and reporting.
-- Add automated regression tests and transaction-based workflows.
-- Benchmark indexing with larger datasets and measured execution times.
-- Create a separate MariaDB or PostgreSQL version after converting dialect-specific SQL.
-
-## Conclusion
-
-This project demonstrates the practical implementation of a relational database, from entity relationship modelling and schema creation to data manipulation, analytical reporting, query optimization and validation. Its reproducible SQL scripts and sample dataset provide a foundation for further database development and academic demonstrations.
+This project demonstrates how a relational database can be used to manage university information in a structured and consistent manner. It combines database design, data manipulation, reporting and data integrity mechanisms in a single SQLite project that can be run locally in Visual Studio Code.
